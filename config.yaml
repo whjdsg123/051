@@ -1,0 +1,82 @@
+system:
+  name: "Fall Detection System"
+  version: "1.0.0"
+  debug: true
+
+video:
+  sources:
+    - type: "camera"
+      id: 0
+      name: "Front Camera"
+      enabled: true
+    - type: "camera"
+      id: 1
+      name: "Back Camera"
+      enabled: false
+  frame_interval: 1
+  resize_width: 640
+  resize_height: 480
+  fps: 30
+
+detection:
+  model: "yolov8n-pose.pt"
+  confidence_threshold: 0.5
+  iou_threshold: 0.5
+  device: "cpu"
+
+fall_detection:
+  width_height_ratio_threshold: 1.5
+  head_height_drop_threshold: 0.3
+  torso_angle_threshold: 45
+  consecutive_frames: 10
+  cooldown_seconds: 30
+
+database:
+  type: "sqlite"
+  path: "data/database/fall_events.db"
+
+notification:
+  aliyun_sms:
+    enabled: false
+    access_key_id: ""
+    access_key_secret: ""
+    sign_name: ""
+    template_code: ""
+    phone_number: ""
+  
+  email:
+    enabled: true
+    smtp_server: "smtp.gmail.com"
+    smtp_port: 587
+    sender_email: ""
+    sender_password: ""
+    receiver_email: ""
+    use_tls: true
+
+storage:
+  screenshots:
+    path: "data/screenshots"
+    format: "jpg"
+    quality: 95
+  
+  videos:
+    path: "data/videos"
+    format: "mp4"
+    before_seconds: 3
+    after_seconds: 2
+    fps: 15
+
+web:
+  host: "0.0.0.0"
+  port: 5000
+  secret_key: "fall-detection-secret-key-2024"
+  debug: true
+
+detection_zones:
+  enabled: true
+  zones: []
+  privacy_zones: []
+
+multi_camera:
+  enabled: false
+  polling_interval: 10
