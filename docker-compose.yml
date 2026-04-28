@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  fall-detection:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fall-detection-system:latest
+    container_name: fall-detection
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      - TZ=Asia/Shanghai
+      - FLASK_ENV=production
+    restart: unless-stopped
+    devices:
+      - /dev/video0:/dev/video0
+    privileged: true
+    networks:
+      - fall-detection-network
+
+  fall-detection-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    image: fall-detection-system:gpu
+    container_name: fall-detection-gpu
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./config.yaml:/app/config.yaml:ro
+    environment:
+      - TZ=Asia/Shanghai
+      - FLASK_ENV=production
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    restart: unless-stopped
+    devices:
+      - /dev/video0:/dev/video0
+    runtime: nvidia
+    privileged: true
+    profiles:
+      - gpu
+    networks:
+      - fall-detection-network
+
+networks:
+  fall-detection-network:
+    driver: bridge
+
+volumes:
+  data:
+  models:
